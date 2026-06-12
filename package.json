@@ -1,0 +1,42 @@
+{
+  "name": "research-loop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A self-contained AI research pipeline: AI-moderated interviews, auto-analysis, semantically searchable repository with cited quotes, exposed over MCP — with an eval harness.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:init": "tsx scripts/init-db.ts",
+    "seed": "tsx scripts/seed.ts",
+    "evals": "tsx evals/run.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@libsql/client": "^0.14.0",
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "mcp-handler": "^1.0.1",
+    "next": "15.5.19",
+    "openai": "^4.77.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "esbuild@0.21.5": true,
+    "sharp@0.34.5": true
+  }
+}
