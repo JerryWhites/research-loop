@@ -59,7 +59,15 @@ export const config = {
   realtimeModel: () => getEnv("OPENAI_REALTIME_MODEL") ?? "gpt-realtime",
   databaseUrl: () => getEnv("DATABASE_URL") ?? "file:./data/research-loop.db",
   databaseAuthToken: () => getEnv("DATABASE_AUTH_TOKEN"),
-  publicBaseUrl: () =>
-    (getEnv("PUBLIC_BASE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
+  // Deep links in MCP/Ask responses need an absolute base. Prefer an explicit
+  // PUBLIC_BASE_URL; on Vercel fall back to the deployment's own VERCEL_URL so
+  // links work without manual config; else local dev.
+  publicBaseUrl: () => {
+    const explicit = getEnv("PUBLIC_BASE_URL");
+    if (explicit) return explicit.replace(/\/$/, "");
+    const vercel = getEnv("VERCEL_URL");
+    if (vercel) return `https://${vercel}`;
+    return "http://localhost:3000";
+  },
   mcpBearerToken: () => getEnv("MCP_BEARER_TOKEN"),
 };
