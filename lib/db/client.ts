@@ -1,8 +1,8 @@
 import { createClient, type Client } from "@libsql/client";
-import { readFileSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 import { config } from "@/lib/env";
+import { SCHEMA_SQL } from "@/lib/db/schema";
 
 let client: Client | null = null;
 
@@ -35,12 +35,11 @@ export function getDb(): Client {
 }
 
 let schemaApplied = false;
-/** Apply schema.sql (idempotent — uses IF NOT EXISTS throughout). */
+/** Apply the schema (idempotent — uses IF NOT EXISTS throughout). */
 export async function ensureSchema(): Promise<void> {
   if (schemaApplied) return;
   const db = getDb();
-  const here = dirname(fileURLToPath(import.meta.url));
-  let sql = readFileSync(`${here}/schema.sql`, "utf8");
+  let sql = SCHEMA_SQL;
   // Remote libSQL (Turso) manages its own storage and rejects connection
   // PRAGMAs like `journal_mode = WAL` over the HTTP protocol (HTTP 400 on the
   // whole batch). They're a local-file optimization, so strip standalone

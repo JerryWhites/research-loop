@@ -1,5 +1,9 @@
--- research-loop schema (libSQL / SQLite)
--- One row per utterance in `segments`; embeddings stored as raw float32
+// research-loop schema (libSQL / SQLite), inlined as a string so it ships in
+// serverless bundles without any runtime file read (Next's tracer can't follow
+// a path built from import.meta.url, which 500s with ENOENT on Vercel).
+// This is the single source of truth for the schema.
+export const SCHEMA_SQL = `
+-- One row per utterance in segments; embeddings stored as raw float32
 -- blobs and brute-force scored in-process (see lib/search/cosine.ts).
 -- Deliberately no vector extension: a few hundred segments do not need one.
 
@@ -77,3 +81,4 @@ CREATE TABLE IF NOT EXISTS eval_runs (
   score_json TEXT NOT NULL,                -- suite-specific metrics
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+`;
