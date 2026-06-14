@@ -20,6 +20,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { config } from "@/lib/env";
 import { tools } from "@/lib/mcp/tools";
+import { rateLimit } from "@/lib/api/http";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -56,6 +57,9 @@ function withBearerAuth(
   handler: (req: Request) => Promise<Response>,
 ): (req: Request) => Promise<Response> {
   return async (req: Request) => {
+    const limited = rateLimit(req);
+    if (limited) return limited;
+
     const token = config.mcpBearerToken();
     if (token) {
       const auth = req.headers.get("authorization") ?? "";

@@ -24,6 +24,7 @@ import {
   type TranscriptTurn,
 } from "@/lib/moderator/textLoop";
 import { startedAtToMs } from "@/lib/ui/time";
+import { rateLimit, serverError } from "@/lib/api/http";
 import type { Guide } from "@/lib/db/types";
 
 export const runtime = "nodejs";
@@ -43,6 +44,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
   const { id } = await params;
 
   let body: unknown;
@@ -117,9 +121,6 @@ export async function POST(
 
     return Response.json({ utterance, done: nextState.done });
   } catch (e) {
-    return Response.json(
-      { error: e instanceof Error ? e.message : "turn failed" },
-      { status: 500 },
-    );
+    return serverError("api/interview/turn", e);
   }
 }

@@ -8,6 +8,7 @@
 import { z } from "zod";
 import { createSession } from "@/lib/db/queries";
 import { findGuide } from "@/lib/moderator/guide";
+import { rateLimit, serverError } from "@/lib/api/http";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,9 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: Request): Promise<Response> {
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await req.json();
@@ -44,9 +48,6 @@ export async function POST(req: Request): Promise<Response> {
     const id = await createSession(parsed.data);
     return Response.json({ id }, { status: 201 });
   } catch (e) {
-    return Response.json(
-      { error: e instanceof Error ? e.message : "failed to create session" },
-      { status: 500 },
-    );
+    return serverError("api/sessions", e);
   }
 }

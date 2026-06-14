@@ -10,13 +10,17 @@
 
 import { getSession, setSessionStatus } from "@/lib/db/queries";
 import { analyzeSession } from "@/lib/analysis/analyze";
+import { rateLimit, serverError } from "@/lib/api/http";
 
 export const runtime = "nodejs";
 
 export async function POST(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
   const { id } = await params;
 
   const session = await getSession(id);
@@ -28,10 +32,7 @@ export async function POST(
     // Only stamp endedAt the first time we complete this session.
     await setSessionStatus(id, "completed", { endedAt: !session.endedAt });
   } catch (e) {
-    return Response.json(
-      { error: e instanceof Error ? e.message : "failed to end session" },
-      { status: 500 },
-    );
+    return serverError("api/interview/end", e);
   }
 
   try {
@@ -39,10 +40,8 @@ export async function POST(
     return Response.json({ analyzed: true });
   } catch (e) {
     // Transcript is saved and the session is completed; analysis can be
-    // retriggered later. Don't fail the request.
-    return Response.json({
-      analyzed: false,
-      error: e instanceof Error ? e.message : "analysis failed",
-    });
+    // retriggered later. Don't fail the request — but don't leak internals.
+    console.error("[api/interview/end] analyze failed", e);
+    return Response.json({ analyzed: false, error: "analysis pending" });
   }
 }

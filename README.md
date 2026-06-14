@@ -25,11 +25,13 @@ across the tools and the moderator.
 Point Claude at the deployed server:
 
 ```
-claude mcp add --transport http loop https://<deployed-url>/api/mcp
+claude mcp add --transport http loop https://research-loop-ten.vercel.app/api/mcp \
+  --header "Authorization: Bearer <token-from-application>"
 ```
 
-`<deployed-url>` is a placeholder until the app is deployed; the MCP endpoint
-lives at `/api/mcp`. Once added, suggested first question:
+The live endpoint is gated by a bearer token (shared in the application
+materials). Running locally, leave `MCP_BEARER_TOKEN` unset and drop the
+`--header`. Once added, suggested first question:
 
 > *"Ask the repository: why does this candidate want to work at Great
 > Question?"*
@@ -223,6 +225,38 @@ the kind of signal the harness exists to surface.*
   failure can't sink it.
 
 ---
+
+## Security
+
+The deployed app is public, so it's hardened to a level a reviewer can trust at
+a glance:
+
+- **Secrets never reach the client.** The OpenRouter key and Turso token are
+  server-only env vars; no `NEXT_PUBLIC_` exposure, nothing in the browser
+  bundle. Verified against every `"use client"` component.
+- **Every API route validates input with Zod** (typed bodies, length caps), all
+  DB access is parameterized (no SQL injection), and PII is scrubbed before any
+  third-party call.
+- **The MCP endpoint requires a bearer token** (`MCP_BEARER_TOKEN`) in
+  production; unauthorized requests get a 401.
+- **Per-IP rate limiting** on the cost-bearing and write endpoints, and
+  **generic error responses** — internal errors are logged server-side, never
+  returned to the caller (no stack traces, paths, or DB/model details leak).
+- **Security headers** on every response: HSTS, `X-Content-Type-Options:
+  nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`,
+  and a CSP locking down `frame-ancestors`/`object-src`/`base-uri`.
+- **Cost containment.** The default quality model is a free OpenRouter model and
+  OpenRouter enforces a hard credit cap, so even unauthenticated abuse can't run
+  up a meaningful bill.
+- **`npm audit` is clean of runtime risk.** The remaining advisories are all in
+  dev/build tooling (vitest/vite test runner, postcss used only at build time) —
+  none ship to production, and the only "fix" downgrades Next.js to v9, so it's
+  intentionally not applied.
+
+Honest caveats: rate limiting is in-memory per serverless instance
+(best-effort against a single-source flood, not a hard global cap — a
+production deploy would use a shared store), and the interview endpoints are
+intentionally open so reviewers can run a live interview.
 
 ## Known issues
 

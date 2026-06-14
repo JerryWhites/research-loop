@@ -7,12 +7,16 @@
 
 import { z } from "zod";
 import { askRepository } from "@/lib/search/ask";
+import { rateLimit, serverError } from "@/lib/api/http";
 
 export const runtime = "nodejs";
 
-const bodySchema = z.object({ question: z.string().min(1) });
+const bodySchema = z.object({ question: z.string().min(1).max(1000) });
 
 export async function POST(req: Request): Promise<Response> {
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await req.json();
@@ -31,9 +35,6 @@ export async function POST(req: Request): Promise<Response> {
     const result = await askRepository(parsed.data.question);
     return Response.json(result);
   } catch (e) {
-    return Response.json(
-      { error: e instanceof Error ? e.message : "ask failed" },
-      { status: 500 },
-    );
+    return serverError("api/ask", e);
   }
 }

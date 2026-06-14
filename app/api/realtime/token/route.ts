@@ -14,12 +14,16 @@ import { getSession, getGuide } from "@/lib/db/queries";
 import { findGuide } from "@/lib/moderator/guide";
 import { buildInstructions } from "@/lib/moderator/instructions";
 import { mintRealtimeSession } from "@/lib/llm/openai";
+import { rateLimit, serverError } from "@/lib/api/http";
 
 export const runtime = "nodejs";
 
 const bodySchema = z.object({ sessionId: z.string().min(1) });
 
 export async function POST(req: Request): Promise<Response> {
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await req.json();
@@ -53,14 +57,6 @@ export async function POST(req: Request): Promise<Response> {
     const minted = await mintRealtimeSession(instructions);
     return Response.json(minted);
   } catch (e) {
-    return Response.json(
-      {
-        error:
-          e instanceof Error
-            ? e.message
-            : "failed to mint realtime session (is OPENAI_API_KEY set?)",
-      },
-      { status: 500 },
-    );
+    return serverError("api/realtime/token", e);
   }
 }

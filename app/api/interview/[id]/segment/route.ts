@@ -6,12 +6,13 @@
 
 import { z } from "zod";
 import { getSession, appendSegment } from "@/lib/db/queries";
+import { rateLimit, serverError } from "@/lib/api/http";
 
 export const runtime = "nodejs";
 
 const bodySchema = z.object({
   speaker: z.enum(["moderator", "participant"]),
-  text: z.string().min(1),
+  text: z.string().min(1).max(10000),
   tStartMs: z.number().int().nonnegative(),
   tEndMs: z.number().int().nonnegative(),
 });
@@ -20,6 +21,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
   const { id } = await params;
 
   let body: unknown;
@@ -45,9 +49,6 @@ export async function POST(
     const seg = await appendSegment({ sessionId: id, ...parsed.data });
     return Response.json({ id: seg.id }, { status: 201 });
   } catch (e) {
-    return Response.json(
-      { error: e instanceof Error ? e.message : "failed to persist segment" },
-      { status: 500 },
-    );
+    return serverError("api/interview/segment", e);
   }
 }
