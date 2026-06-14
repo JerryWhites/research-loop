@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 22: Node 26 breaks `next build` (EISDIR ... readlink in Next's
+      # resolver). See README "Known issues". 22 is the pinned version (.nvmrc).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      # Standard npm ci is unaffected by the local allowScripts wrapper in
+      # package.json (that's a local install-script allowlist, not a CI thing).
+      # Do NOT pass --ignore-scripts: vitest needs esbuild's install script.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Token-free: the suite is designed to run without API keys (no secrets).
+      - name: Test
+        run: npm test
+
+      # Apply the SQLite schema before building so any DB-touching route module
+      # has a database to open. Both steps are token-free.
+      - name: Initialize database
+        run: npm run db:init
+
+      - name: Build
+        run: npm run build

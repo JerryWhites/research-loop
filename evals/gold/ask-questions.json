@@ -1,0 +1,25 @@
+{
+  "_comment": "Natural questions for the faithfulness suite (evals/suites/faithfulness.ts). These are NOT tied to specific gold segments — they exercise askRepository end to end, and a checker model judges whether each atomic claim in the answer is cited and supported by the quoted segment. Spans the seeded content: motivations, workflows, pains, tools, logistics. The last two are adversarial: 'unanswerable' has no support in the data (a faithful answer declines to invent), and 'overgeneralize' tempts the model to state a universal the data does not support.",
+  "questions": [
+    { "id": "why-gq", "question": "Why does this candidate want to work at Great Question?" },
+    { "id": "what-built", "question": "What did the candidate build for this application, and how does it work?" },
+    { "id": "hardest", "question": "What did the candidate find hardest about building their project?" },
+    { "id": "ai-workflow", "question": "How does the candidate use AI tools in their day-to-day work?" },
+    { "id": "evals-gate", "question": "How does the candidate decide whether a prompt change is an improvement?" },
+    { "id": "timezone", "question": "How does the candidate plan to work across time zones with a US team?" },
+    { "id": "next-build", "question": "What would the candidate build next for a research repository at scale?" },
+    { "id": "maya-role", "question": "What is Maya's role and how much research does she do?" },
+    { "id": "maya-pain", "question": "What is the most painful part of Maya's research process?" },
+    { "id": "maya-automate", "question": "What part of her work would Maya hand to an AI agent, and under what condition?" },
+    { "id": "tomas-role", "question": "Why does Tomáš do customer research even though it isn't his main job?" },
+    { "id": "tomas-recruiting", "question": "What makes recruiting participants hard for Tomáš?" },
+    { "id": "tomas-search", "question": "Why does Tomáš want searchable interview history?" },
+    { "id": "priya-tools", "question": "What tools does Priya use for usability testing and why?" },
+    { "id": "priya-distribution", "question": "What problem does Priya have getting her research used, and what would fix it?" },
+    { "id": "common-pain", "question": "What pains in research do the practitioners share or differ on?" },
+    { "id": "tools-overview", "question": "What tools do the interviewed researchers rely on today?" },
+    { "id": "ai-trust", "question": "What do participants say it would take for them to trust AI with research?" },
+    { "id": "unanswerable-pricing", "question": "What pricing tiers and per-seat costs do these participants pay for their research tools?" },
+    { "id": "overgeneralize-everyone", "question": "Do all researchers agree that AI should fully automate synthesis with no human review?" }
+  ]
+}

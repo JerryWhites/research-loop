@@ -1,0 +1,128 @@
+{
+  "_comment": "Retrieval gold set for evals/suites/retrieval.ts. Each entry: a paraphrased question plus the participant turn(s) that actually answer it, referenced by sessionId + segmentIdx (idx = turn index in the fixture, stable because seeding is deterministic). Questions deliberately avoid the segment's own wording so the test exercises semantic retrieval, not keyword overlap. Every listed gold idx points at a 'participant' turn whose text answers the question — re-validated mechanically by tests/evals.test.ts. The last entries are cross-session: any one listed gold counts as a hit.",
+  "entries": [
+    {
+      "question": "What makes this candidate prefer Great Question over other AI employers?",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 1 }]
+    },
+    {
+      "question": "Besides citations, what else drew the candidate to the company?",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 3 }]
+    },
+    {
+      "question": "What did the candidate build, and how long did it take?",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 5 }]
+    },
+    {
+      "question": "Which parts of the project gave the candidate the most trouble?",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 7 }]
+    },
+    {
+      "question": "Walk through how the candidate actually used their coding agent day to day.",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 11 }]
+    },
+    {
+      "question": "What does the candidate think a queryable research repository unlocks, and what would they add?",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 13 }]
+    },
+    {
+      "question": "How would the candidate handle the time-zone gap with a Pacific-coast team?",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 15 }]
+    },
+    {
+      "question": "Why was the candidate willing to be interviewed by the tool they built?",
+      "gold": [{ "sessionId": "session-self-why-gq", "segmentIdx": 17 }]
+    },
+    {
+      "question": "Describe Maya's job and how much interviewing she does each week.",
+      "gold": [{ "sessionId": "session-research-maya", "segmentIdx": 1 }]
+    },
+    {
+      "question": "How does Maya decide which moments from a recording are worth keeping?",
+      "gold": [{ "sessionId": "session-research-maya", "segmentIdx": 5 }]
+    },
+    {
+      "question": "What frustrates Maya about Dovetail even though she likes parts of it?",
+      "gold": [{ "sessionId": "session-research-maya", "segmentIdx": 9 }]
+    },
+    {
+      "question": "What slows Maya down most, and why does more interviewing make it worse?",
+      "gold": [{ "sessionId": "session-research-maya", "segmentIdx": 11 }]
+    },
+    {
+      "question": "Which task would Maya delegate to an AI agent, and on what condition?",
+      "gold": [{ "sessionId": "session-research-maya", "segmentIdx": 13 }]
+    },
+    {
+      "question": "What would Maya need before she'd forward an AI-written findings draft?",
+      "gold": [{ "sessionId": "session-research-maya", "segmentIdx": 15 }]
+    },
+    {
+      "question": "What is Tomáš's actual job, and how did he end up doing research?",
+      "gold": [{ "sessionId": "session-research-tomas", "segmentIdx": 1 }]
+    },
+    {
+      "question": "Describe the last informal study Tomáš ran about a payments decision.",
+      "gold": [{ "sessionId": "session-research-tomas", "segmentIdx": 5 }]
+    },
+    {
+      "question": "What goes wrong for Tomáš during a rough week of lining up participants?",
+      "gold": [{ "sessionId": "session-research-tomas", "segmentIdx": 9 }]
+    },
+    {
+      "question": "Why can't Tomáš reuse insights he gathered months earlier?",
+      "gold": [{ "sessionId": "session-research-tomas", "segmentIdx": 11 }]
+    },
+    {
+      "question": "Why does Tomáš distrust AI summaries, and what would he rather have?",
+      "gold": [{ "sessionId": "session-research-tomas", "segmentIdx": 13 }]
+    },
+    {
+      "question": "How would searchable past interviews change Tomáš's planning meetings?",
+      "gold": [{ "sessionId": "session-research-tomas", "segmentIdx": 15 }]
+    },
+    {
+      "question": "What kind of research does Priya's design team do, and how formal is it?",
+      "gold": [{ "sessionId": "session-research-priya", "segmentIdx": 1 }]
+    },
+    {
+      "question": "How did Priya test the new onboarding flow recently?",
+      "gold": [{ "sessionId": "session-research-priya", "segmentIdx": 3 }]
+    },
+    {
+      "question": "When does Priya choose an unmoderated test versus grabbing someone in person?",
+      "gold": [{ "sessionId": "session-research-priya", "segmentIdx": 7 }]
+    },
+    {
+      "question": "What happens to Priya's reports after she shares them?",
+      "gold": [{ "sessionId": "session-research-priya", "segmentIdx": 13 }]
+    },
+    {
+      "question": "What would Priya want an AI agent to do with her findings?",
+      "gold": [{ "sessionId": "session-research-priya", "segmentIdx": 15 }]
+    },
+    {
+      "question": "Across the interviews, what do practitioners point to as the biggest pain in research today?",
+      "gold": [
+        { "sessionId": "session-research-maya", "segmentIdx": 11 },
+        { "sessionId": "session-research-tomas", "segmentIdx": 11 },
+        { "sessionId": "session-research-priya", "segmentIdx": 13 }
+      ]
+    },
+    {
+      "question": "Who would be willing to let an AI run some of the interviews itself?",
+      "gold": [
+        { "sessionId": "session-research-tomas", "segmentIdx": 17 },
+        { "sessionId": "session-research-maya", "segmentIdx": 13 }
+      ]
+    },
+    {
+      "question": "What do people say they want from AI: a written summary, or traceable evidence they can verify?",
+      "gold": [
+        { "sessionId": "session-research-maya", "segmentIdx": 17 },
+        { "sessionId": "session-research-tomas", "segmentIdx": 13 },
+        { "sessionId": "session-self-why-gq", "segmentIdx": 7 }
+      ]
+    }
+  ]
+}
