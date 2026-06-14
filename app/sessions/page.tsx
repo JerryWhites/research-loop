@@ -19,7 +19,12 @@ function formatDate(s: string): string {
 }
 
 export default async function SessionsPage() {
-  const sessions = await listSessions();
+  // Only surface finished interviews. Abandoned/in-progress sessions (someone
+  // clicked "start" and left) carry no insight and would clutter the
+  // reviewer-facing list, so they're hidden here.
+  const sessions = (await listSessions()).filter(
+    (s) => s.status !== "in_progress",
+  );
 
   const guideTitle = new Map<string, string>();
   async function titleFor(guideId: string): Promise<string> {
