@@ -40,7 +40,14 @@ export async function ensureSchema(): Promise<void> {
   if (schemaApplied) return;
   const db = getDb();
   const here = dirname(fileURLToPath(import.meta.url));
-  const sql = readFileSync(`${here}/schema.sql`, "utf8");
+  let sql = readFileSync(`${here}/schema.sql`, "utf8");
+  // Remote libSQL (Turso) manages its own storage and rejects connection
+  // PRAGMAs like `journal_mode = WAL` over the HTTP protocol (HTTP 400 on the
+  // whole batch). They're a local-file optimization, so strip standalone
+  // PRAGMA statements when the database is remote.
+  if (!localFilePath(config.databaseUrl())) {
+    sql = sql.replace(/^[ \t]*PRAGMA\b[^;]*;[ \t]*$/gim, "");
+  }
   // libSQL executeMultiple runs the whole script.
   await db.executeMultiple(sql);
   schemaApplied = true;
