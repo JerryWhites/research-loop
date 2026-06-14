@@ -1,13 +1,10 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
-import { requireEnv, config } from "@/lib/env";
+import type OpenAI from "openai";
+import { zodToJsonSchema } from "zod-to-json-schema";
+import { config } from "@/lib/env";
+import { getOpenRouter } from "@/lib/llm/openrouter";
 import { parseJson } from "@/lib/llm/json";
-
-let client: Anthropic | null = null;
-function getAnthropic(): Anthropic {
-  if (!client) client = new Anthropic({ apiKey: requireEnv("ANTHROPIC_API_KEY") });
-  return client;
-}
 
 export interface CompleteOptions {
   system?: string;
@@ -17,19 +14,40 @@ export interface CompleteOptions {
   temperature?: number;
 }
 
-/** Plain text completion. */
+/** Flatten an Anthropic-style message content into plain text. */
+function contentToText(content: Anthropic.MessageParam["content"]): string {
+  if (typeof content === "string") return content;
+  return content
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
+}
+
+/**
+ * Map our Anthropic-shaped options onto OpenRouter's OpenAI-compatible
+ * chat-completions API: the `system` prompt becomes a leading system message
+ * and each turn's content is flattened to a string (every caller passes plain
+ * string content today).
+ */
+function toChatMessages(
+  opts: CompleteOptions,
+): OpenAI.Chat.ChatCompletionMessageParam[] {
+  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
+  if (opts.system) messages.push({ role: "system", content: opts.system });
+  for (const m of opts.messages) {
+    messages.push({ role: m.role, content: contentToText(m.content) });
+  }
+  return messages;
+}
+
+/** Plain text completion (via OpenRouter, OpenAI-compatible). */
 export async function complete(opts: CompleteOptions): Promise<string> {
-  const res = await getAnthropic().messages.create({
+  const res = await getOpenRouter().chat.completions.create({
     model: opts.model ?? config.anthropicModel(),
     max_tokens: opts.maxTokens ?? 1024,
     temperature: opts.temperature ?? 0.5,
-    system: opts.system,
-    messages: opts.messages,
+    messages: toChatMessages(opts),
   });
-  return res.content
-    .filter((b): b is Anthropic.TextBlock => b.type === "text")
-    .map((b) => b.text)
-    .join("");
+  return res.choices[0]?.message?.content ?? "";
 }
 
 /**
@@ -41,9 +59,15 @@ export async function completeStructured<T>(
   schema: z.ZodType<T>,
   opts: CompleteOptions,
 ): Promise<T> {
+  // Inject the actual JSON Schema so the model returns the exact shape
+  // (nested objects, required keys, enums). This is what makes structured
+  // output reliable on cheaper models that don't infer the shape from prose.
+  const jsonSchema = JSON.stringify(zodToJsonSchema(schema));
   const system = [
     opts.system ?? "",
-    "Respond with a single valid JSON value and nothing else. No prose, no code fences.",
+    "Respond with a single JSON value and nothing else — no prose, no code " +
+      "fences. It MUST validate against this JSON Schema (include every " +
+      `required key, use null rather than omitting nullable keys):\n${jsonSchema}`,
   ]
     .filter(Boolean)
     .join("\n\n");

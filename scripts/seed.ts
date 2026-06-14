@@ -165,7 +165,7 @@ async function main(): Promise<void> {
   }
 
   // 3. Analysis stage — only with keys present (token-spending; opt-out flags).
-  const haveKeys = !!getEnv("ANTHROPIC_API_KEY") && !!getEnv("OPENAI_API_KEY");
+  const haveKeys = !!getEnv("OPENROUTER_API_KEY");
   const runAnalysis = haveKeys && !flags.skipAnalysis;
 
   let analyzed = 0;

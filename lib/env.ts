@@ -43,10 +43,19 @@ export function requireEnv(key: string): string {
 }
 
 export const config = {
-  anthropicModel: () => getEnv("ANTHROPIC_MODEL") ?? "claude-fable-5",
+  // OpenRouter (OpenAI-compatible) is the single LLM gateway: chat + embeddings.
+  openrouterBaseUrl: () =>
+    (getEnv("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1").replace(
+      /\/$/,
+      "",
+    ),
+  // "Quality" model — analysis, Ask synthesis, eval judge. OpenRouter model id.
+  anthropicModel: () => getEnv("ANTHROPIC_MODEL") ?? "anthropic/claude-3.5-haiku",
+  // Cheap/fast model — reranking and scripted persona bots in evals.
   anthropicFastModel: () =>
-    getEnv("ANTHROPIC_FAST_MODEL") ?? "claude-haiku-4-5-20251001",
-  embedModel: () => getEnv("OPENAI_EMBED_MODEL") ?? "text-embedding-3-small",
+    getEnv("ANTHROPIC_FAST_MODEL") ?? "openai/gpt-4o-mini",
+  embedModel: () =>
+    getEnv("OPENAI_EMBED_MODEL") ?? "openai/text-embedding-3-small",
   realtimeModel: () => getEnv("OPENAI_REALTIME_MODEL") ?? "gpt-realtime",
   databaseUrl: () => getEnv("DATABASE_URL") ?? "file:./data/research-loop.db",
   databaseAuthToken: () => getEnv("DATABASE_AUTH_TOKEN"),

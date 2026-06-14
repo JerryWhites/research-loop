@@ -123,9 +123,19 @@ function stateAddendum(guide: Guide, state: ModeratorState): string {
     `Moderator turns used: ${state.turns} of a ~${budget}-turn budget.`,
     "Decide the single best next move: open, ask the next uncovered topic, " +
       "probe the last answer (only if shallow and under the 2-probe cap), " +
-      "move to the closing question, or end. Then respond in the required " +
-      "JSON shape, reporting the cumulative covered topic ids after your " +
-      "utterance and a probe_topic_id only when this utterance is a probe.",
+      "move to the closing question, or end.",
+    "",
+    "## Response format (required)",
+    "Respond with a single JSON object and nothing else. ALL FOUR keys are " +
+      "mandatory on every turn — never omit a key:",
+    '  "utterance": string — exactly what you say next to the participant.',
+    '  "covered_topic_ids": string[] — the cumulative list of guide topic ids ' +
+      "covered AFTER this utterance (use the ids shown in the guide above; " +
+      "[] if none yet).",
+    '  "probe_topic_id": string | null — the topic id you are probing on this ' +
+      "turn, or null when this utterance is NOT a probe. Do not omit it; use " +
+      "null.",
+    '  "phase": one of "opening" | "asking" | "probing" | "closing" | "done".',
   ];
   if (state.turns >= budget && !state.done) {
     lines.push(
