@@ -50,7 +50,19 @@ export const config = {
       "",
     ),
   // "Quality" model — analysis, Ask synthesis, eval judge. OpenRouter model id.
-  anthropicModel: () => getEnv("ANTHROPIC_MODEL") ?? "anthropic/claude-3.5-haiku",
+  // Defaults to a free reasoning model; the whole pipeline runs at ~zero cost.
+  anthropicModel: () => getEnv("ANTHROPIC_MODEL") ?? "nex-agi/nex-n2-pro:free",
+  // Free fallback chain, tried in order when the quality model 429s (free daily
+  // cap), 5xxs, or returns an empty body — so the pipeline stays at $0 while a
+  // single provider's rate limit can't sink the live demo. Comma-separated
+  // OpenRouter ids, picked for clean JSON output and different providers from
+  // the primary. See `complete()` in lib/llm/anthropic.ts.
+  anthropicFallbackModels: () =>
+    (getEnv("ANTHROPIC_FALLBACK_MODELS") ??
+      "openai/gpt-oss-120b:free,google/gemma-4-31b-it:free")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
   // Cheap/fast model — reranking and scripted persona bots in evals.
   anthropicFastModel: () =>
     getEnv("ANTHROPIC_FAST_MODEL") ?? "openai/gpt-4o-mini",

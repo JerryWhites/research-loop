@@ -1,4 +1,3 @@
-// EDIT ME: replace with your own words before recording/submitting — this draft is the skeleton.
 /**
  * The hook. The AI moderator interviews the candidate about why they want the
  * Great Question internship. This is the single highest-leverage fixture: the
@@ -9,7 +8,11 @@
  * builds → ai-native → product-opinion → logistics. Moderator behaves per
  * lib/moderator/instructions.ts (consent open, one question at a time, a probe
  * on a thin answer, neutral phrasing, "anything you expected me to ask?"
- * close). Voice mode, not synthetic — this is the candidate speaking.
+ * close).
+ *
+ * Content is grounded in the candidate's real background and shipped projects
+ * (github.com/JerryWhites: ModelTrainerCNN, annex4-cli, zkp-stablecoin-payroll,
+ * and this repo) — see ../../../CANDIDATE_CONTEXT.md. Candidate-reviewed.
  */
 
 import type { SeedSession } from "./types";
@@ -34,72 +37,76 @@ export const selfInterview: SeedSession = {
     {
       speaker: "participant",
       text:
-        "The honest answer is that Great Question is one of the few AI " +
-        "products I've seen where the AI is actually held accountable. When " +
-        "you use Ask AI, every quote it gives you links back to the exact " +
-        "moment in the transcript. That's a real design value, not a demo " +
-        "trick — it means the model can't just make something up and get " +
-        "away with it. Most AI products ask you to trust a paragraph. Yours " +
-        "shows its work. I wanted to build for a team that already decided " +
-        "citations are non-negotiable.",
+        "Honestly, the job posting read like a list of things I already " +
+        "build for fun. The four areas you named — semantic search, the " +
+        "realtime moderator, MCP tool design, and evals — are the exact " +
+        "things I reach for on my own projects. I work through Claude Code " +
+        "every day, I've shipped an MCP demo, and I already treat evals as " +
+        "the test suite for my prompts. So it wasn't that I went hunting for " +
+        "Great Question specifically — it's that when I read what the role " +
+        "actually involved, every line was something I'd choose to do " +
+        "anyway. That's rarer than it sounds.",
     },
     {
       speaker: "moderator",
       text:
         "That's a clear reason. Was there a second thing that pulled you " +
-        "toward us, or is it mainly the citation piece?",
+        "toward us, or is it mainly the fit with the work?",
     },
     {
       speaker: "participant",
       text:
-        "There's a second thing, and it's the MCP server you shipped in " +
-        "March. Seventy-plus tools — you turned the research repository into " +
-        "infrastructure that other people's agents can query. That's a bet " +
-        "on where this is all going, and it's the same bet I'd make. And " +
-        "then honestly the third thing is small but it mattered: the four " +
-        "project areas in the posting — semantic search, the realtime " +
-        "moderator, MCP tool design, and evals — are exactly the four things " +
-        "I like building most. It read less like a job description and more " +
-        "like a list of my open browser tabs.",
+        "The second thing is that this looked like actual AI engineering, " +
+        "not a thin layer over a chatbot. Taking a research repository and " +
+        "making it something other agents can query is a real infrastructure " +
+        "problem — retrieval at scale, tool design, the hard parts. I like " +
+        "the hard parts, so I'd rather intern somewhere with substantive " +
+        "problems than somewhere whose whole product is a prompt.",
     },
     {
       speaker: "moderator",
       text:
-        "Let's go to what you've made. Walk me through something you've " +
-        "built with AI on your own time — what it does, why you made it, and " +
-        "what was hard.",
+        "Let's go to what you've made. Give me a sense of your range — what " +
+        "have you built, and where did you start?",
     },
     {
       speaker: "participant",
       text:
-        "I built the thing you're talking to right now. This whole demo is " +
-        "the application — I made it in about five days. It's one pipeline: " +
-        "an AI moderator runs a voice interview from a discussion guide, " +
-        "then when the session ends it auto-analyzes the transcript into a " +
-        "summary, chapters, highlights, and suggested tags. Every segment " +
-        "gets embedded, so the whole repository is semantically searchable, " +
-        "and every answer comes back with citations deep-linked to the exact " +
-        "transcript moment. Then the repository itself is exposed as an MCP " +
-        "server, so an agent can query it directly. And there's an eval " +
-        "harness on top of all of it.",
+        "I started coding in 2021 at a computer-science secondary school in " +
+        "Prague called Ječná, and I've been at it pretty much daily since — " +
+        "Java, Python, C#, PHP, JavaScript and TypeScript along the way. The " +
+        "earliest project I'm still proud of is a convolutional neural " +
+        "network I built in C# with TensorFlow.NET that classifies images, " +
+        "with a Windows Forms UI on top. That was me wanting to understand a " +
+        "CNN by actually wiring one up, not just reading about it. More " +
+        "recently I shipped annex4-cli — a Python tool, it's on PyPI — that " +
+        "generates EU AI Act Annex IV technical documentation from a YAML " +
+        "file in your repo, with CI and about ninety percent test coverage. " +
+        "And the most ambitious one is a zero-knowledge payroll app on Aleo: " +
+        "salaries settle on-chain as private transfers, non-custodial, with " +
+        "encrypted off-chain audit. Then there's this demo. So it ranges from " +
+        "neural nets to cryptography to AI-governance tooling.",
     },
     {
       speaker: "moderator",
       text:
-        "What was the hardest part of building it?",
+        "That is a range. Pick the one that taught you the most and tell me " +
+        "what was actually hard about it.",
     },
     {
       speaker: "participant",
       text:
-        "Two things were genuinely hard. The first was making citations " +
-        "faithful and not just plausible — it's easy to get a model to " +
-        "produce a quote that sounds right but isn't actually in the " +
-        "transcript, so I had to constrain retrieval and then verify every " +
-        "cited span against the source. The second was the moderator " +
-        "knowing when to probe. A real moderator hears a thin answer and " +
-        "digs once, but doesn't interrogate. Encoding that — probe a shallow " +
-        "answer once, maybe twice, then move on gracefully — took the most " +
-        "iteration, and it's the part I leaned on the evals for.",
+        "The annex4-cli one, honestly, because the hard part wasn't the code " +
+        "— it was being disciplined about what the tool must not claim. It " +
+        "generates regulatory documentation, so the entire design had to make " +
+        "it impossible to read as legal advice or as a substitute for a real " +
+        "conformity assessment. That taught me to treat the guardrails and " +
+        "the honest framing as the actual product, not an afterthought — " +
+        "which, funny enough, is the same instinct behind citations in this " +
+        "demo: don't let the system overclaim. The CNN taught me the " +
+        "fundamentals the hard way, and the Aleo project taught me security " +
+        "discipline — encryption, non-custodial key handling, multi-tenant " +
+        "isolation — but annex4 is the one that changed how I think.",
     },
     {
       speaker: "moderator",
@@ -109,7 +116,11 @@ export const selfInterview: SeedSession = {
     },
     {
       speaker: "participant",
-      text: "I mostly use Claude Code. It's a big part of how I work now.",
+      text:
+        "I've been nose-deep in AI since high school — I follow what's new " +
+        "but I care more about what actually holds up a month later than " +
+        "what's trending. Day to day I mostly work through Claude Code; " +
+        "agents do the typing, I do the thinking.",
     },
     {
       speaker: "moderator",
@@ -120,17 +131,17 @@ export const selfInterview: SeedSession = {
     {
       speaker: "participant",
       text:
-        "Sure. On this project, a typical loop looked like this. I'd write a " +
-        "plan first and have the agent critique it before any code got " +
-        "written. Then I'd hand chunks to subagents working in parallel — " +
-        "one building the MCP tools while another wrote the seed fixtures, " +
-        "each in its own lane so they didn't step on each other. And the " +
-        "part I care most about: I treat prompts as code and evals as the " +
-        "tests for them. When I changed the moderator prompt, I'd run the " +
-        "moderator eval suite, look at the coverage and probing numbers, and " +
-        "keep the change only if the numbers went up. So it's not " +
-        "vibes-based prompting — the eval run is the gate, the same way a " +
-        "test suite gates a refactor.",
+        "Sure — this project is the clearest example, I built it in about " +
+        "five days. A typical loop looked like this. I'd write a plan first " +
+        "and have the agent critique it before any code got written. Then I'd " +
+        "hand chunks to subagents working in parallel — one building the MCP " +
+        "tools while another wrote the seed fixtures, each in its own lane so " +
+        "they didn't step on each other. And the part I care most about: I " +
+        "treat prompts as code and evals as the tests for them. When I " +
+        "changed the moderator prompt, I'd run the moderator eval suite, look " +
+        "at the coverage and probing numbers, and keep the change only if the " +
+        "numbers went up. So it's not vibes-based prompting — the eval run is " +
+        "the gate, the same way a test suite gates a refactor.",
     },
     {
       speaker: "moderator",
@@ -175,9 +186,10 @@ export const selfInterview: SeedSession = {
         "overlap window with the team every single day — that's when I'd do " +
         "live work, pairing, reviews, anything synchronous. The rest I'd run " +
         "async and write down: decisions in docs, context in pull requests, " +
-        "so progress doesn't stall waiting for a timezone to wake up. I " +
-        "already work async-first that way, so it's not a stretch — it's how " +
-        "I built this whole thing.",
+        "so progress doesn't stall waiting for a timezone to wake up. Writing " +
+        "clearly in English isn't a barrier for me — I hold a Cambridge C1 " +
+        "Advanced certificate — and I already work async-first this way; it's " +
+        "how I built this whole thing.",
     },
     {
       speaker: "moderator",

@@ -58,8 +58,13 @@ eval harness. One deployable artifact: UI + API + MCP.
 - **MCP responses use snake_case stable keys**, compact JSON, no prose wrappers
   — agents parse them.
 - **Model choice via `config`**, never hardcoded ids: quality work
-  (analysis/ask/judge) uses `config.anthropicModel()`; cheap/fast work
-  (rerank/persona bots) uses `config.anthropicFastModel()`.
+  (analysis/ask/judge) uses `config.anthropicModel()` (free by default); cheap/fast
+  work (rerank/persona bots) uses `config.anthropicFastModel()`.
+- **All-free fallback chain**: all chat goes through `complete()` in
+  `lib/llm/anthropic.ts`, which walks `config.anthropicFallbackModels()` (free
+  models, different providers) when the prior model 429s / 5xxs / returns an
+  empty body. Keep the chain all-free; don't add a call path that bypasses it.
+  Covered by `tests/llm-fallback.test.ts`.
 - **No new npm dependencies** without a reason written in the PR/commit body.
 - TypeScript strict, `type: module`, path alias `@/*` → repo root, double
   quotes, semicolons, file-top block comment stating non-obvious decisions.

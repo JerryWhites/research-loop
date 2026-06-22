@@ -4,11 +4,34 @@ import { getOpenRouter } from "@/lib/llm/openrouter";
 /** Embed a batch of texts. Returns one vector per input, order preserved. */
 export async function embed(texts: string[]): Promise<number[][]> {
   if (texts.length === 0) return [];
-  const res = await getOpenRouter().embeddings.create({
-    model: config.embedModel(),
-    input: texts,
-  });
-  return res.data.map((d) => d.embedding as number[]);
+
+  // OpenRouter can surface upstream rate limits as a 200 with an `{ error }`
+  // body (no `.data`) rather than throwing, so we inspect the payload and
+  // retry transient 429/5xx with exponential backoff before giving up.
+  const maxAttempts = 5;
+  let lastErr = "";
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const res = (await getOpenRouter().embeddings.create({
+        model: config.embedModel(),
+        input: texts,
+      })) as { data?: { embedding: number[] }[]; error?: { message?: string; code?: number } };
+
+      if (res.data) return res.data.map((d) => d.embedding as number[]);
+
+      const code = res.error?.code;
+      lastErr = res.error?.message ?? "embeddings response had no data";
+      const transient = code === 429 || (typeof code === "number" && code >= 500);
+      if (!transient) break;
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : String(e);
+      const status = (e as { status?: number }).status;
+      const transient = status === 429 || (typeof status === "number" && status >= 500);
+      if (!transient) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 500 * 2 ** attempt)); // 0.5s,1s,2s,4s
+  }
+  throw new Error(`Embeddings failed after ${maxAttempts} attempts: ${lastErr}`);
 }
 
 export async function embedOne(text: string): Promise<number[]> {

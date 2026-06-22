@@ -67,7 +67,8 @@ serves both chat (Claude + GPT models) and embeddings.
 | Var | Needed for |
 |---|---|
 | `OPENROUTER_API_KEY` | **everything** — analysis, Ask synthesis, embeddings, eval judge/rerank |
-| `ANTHROPIC_MODEL` | quality model, OpenRouter id (default `anthropic/claude-3.5-haiku`) |
+| `ANTHROPIC_MODEL` | quality model, OpenRouter id (default `nex-agi/nex-n2-pro:free` — runs free) |
+| `ANTHROPIC_FALLBACK_MODELS` | comma-separated **free** fallback chain, tried in order only when the prior model 429s/errors (default `openai/gpt-oss-120b:free,google/gemma-4-31b-it:free`) |
 | `ANTHROPIC_FAST_MODEL` | cheap model for rerank + persona bots (default `openai/gpt-4o-mini`) |
 | `OPENAI_EMBED_MODEL` | embeddings (default `openai/text-embedding-3-small`) |
 | `DATABASE_URL` | libSQL file (default `file:./data/research-loop.db`) |
@@ -149,7 +150,8 @@ agentic AI moderator" means in the posting.
 ## Eval results
 
 > Numbers below are from a **`npm run evals -- --quick`** run on the default
-> budget models (quality/judge `anthropic/claude-3.5-haiku`, embeddings
+> models (quality/judge `nex-agi/nex-n2-pro:free` — the free quality model the
+> demo actually ships, rerank `openai/gpt-4o-mini`, embeddings
 > `openai/text-embedding-3-small`). `--quick` is a 3-persona / 10-retrieval /
 > 6-Ask subset; the full suite (`npm run evals`) covers all 12 personas, ~28
 > retrieval pairs and ~20 Ask questions. Regenerate any time — `evals/REPORT.md`
@@ -164,10 +166,10 @@ examples) scores each dimension; mean over seeds.
 
 | Dimension | Score (1–5) |
 |---|---|
-| Coverage | 4.33 |
+| Coverage | 4.00 |
 | Probing | 3.67 |
 | Neutrality | 5.00 |
-| Flow | 4.33 |
+| Flow | 4.67 |
 
 **Retrieval quality** — hand-written question → gold-segment pairs over the
 seeded sessions, embedding-only vs. embedding + rerank.
@@ -245,9 +247,19 @@ a glance:
 - **Security headers** on every response: HSTS, `X-Content-Type-Options:
   nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`,
   and a CSP locking down `frame-ancestors`/`object-src`/`base-uri`.
-- **Cost containment.** The default quality model is a free OpenRouter model and
-  OpenRouter enforces a hard credit cap, so even unauthenticated abuse can't run
-  up a meaningful bill.
+- **Free by construction — no paid model in the quality path.** The quality
+  model (analysis, Ask synthesis, eval judge) defaults to a **free** OpenRouter
+  reasoning model (`nex-agi/nex-n2-pro:free`), and when it hits its daily cap
+  `complete()` in `lib/llm/anthropic.ts` transparently walks a chain of *other
+  free* models (`openai/gpt-oss-120b:free` → `google/gemma-4-31b-it:free`,
+  deliberately different providers) until one answers. So the live demo can't
+  flake when one free model is rate-limited, and the quality pipeline still costs
+  $0 — there's no card-on-file exposure to run up at all. (Only the rerank step
+  and embeddings touch a paid model, and at pennies; see below.)
+- **Cost containment.** The cost-bearing endpoints (`ask_repository` and the
+  interview turns) sit behind the MCP bearer token / rate limiting, and
+  OpenRouter enforces a hard credit cap as a final backstop — so even with the
+  pennies-level rerank + embedding spend, nothing can run up a meaningful bill.
 - **`npm audit` is clean of runtime risk.** The remaining advisories are all in
   dev/build tooling (vitest/vite test runner, postcss used only at build time) —
   none ship to production, and the only "fix" downgrades Next.js to v9, so it's

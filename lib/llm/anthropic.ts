@@ -39,15 +39,66 @@ function toChatMessages(
   return messages;
 }
 
-/** Plain text completion (via OpenRouter, OpenAI-compatible). */
+/**
+ * Thrown when a 200 response carries no usable content. OpenRouter returns
+ * errors for free/upstream models this way (an `error` object and no `choices`)
+ * with HTTP 200, so the SDK doesn't throw — we detect and classify it ourselves.
+ */
+class EmptyCompletionError extends Error {}
+
+/**
+ * Errors worth retrying on a *different* model: rate limits (429 — the free
+ * quality model's daily cap), upstream/provider failures (5xx), and empty/errored
+ * 200 bodies. A 4xx like 400/401 is our bug, not the model's, so we don't mask
+ * it with a fallback.
+ */
+function isFallbackWorthy(err: unknown): boolean {
+  if (err instanceof EmptyCompletionError) return true;
+  const status = (err as { status?: number } | null)?.status;
+  return typeof status === "number" && (status === 429 || status >= 500);
+}
+
+/**
+ * Plain text completion (via OpenRouter, OpenAI-compatible).
+ *
+ * Runs the quality model (free by default) and, if it rate-limits or errors,
+ * transparently walks a chain of free fallback models (`anthropicFallbackModels`)
+ * until one answers. This is what lets the whole pipeline stay at $0 without the
+ * live demo flaking when one free model's daily cap is hit — a single provider's
+ * rate limit can't sink it. An explicit `opts.model` is still tried first; the
+ * fallbacks only kick in on a *transient* failure (429/5xx/empty body).
+ */
 export async function complete(opts: CompleteOptions): Promise<string> {
-  const res = await getOpenRouter().chat.completions.create({
-    model: opts.model ?? config.anthropicModel(),
-    max_tokens: opts.maxTokens ?? 1024,
-    temperature: opts.temperature ?? 0.5,
-    messages: toChatMessages(opts),
-  });
-  return res.choices[0]?.message?.content ?? "";
+  const primary = opts.model ?? config.anthropicModel();
+  // Dedupe so an explicit `opts.model` that already appears in the chain
+  // doesn't get retried against itself.
+  const models = [...new Set([primary, ...config.anthropicFallbackModels()])];
+
+  let lastErr: unknown;
+  for (let i = 0; i < models.length; i++) {
+    try {
+      const res = await getOpenRouter().chat.completions.create({
+        model: models[i],
+        max_tokens: opts.maxTokens ?? 1024,
+        temperature: opts.temperature ?? 0.5,
+        messages: toChatMessages(opts),
+      });
+      // Note: `res.choices` itself can be absent on an errored 200 body, so we
+      // optional-chain the array access too, not just `.message`.
+      const content = res.choices?.[0]?.message?.content;
+      if (content) return content;
+      const reason =
+        (res as { error?: { message?: string } }).error?.message ??
+        "empty completion (no choices/content)";
+      throw new EmptyCompletionError(reason);
+    } catch (err) {
+      lastErr = err;
+      const hasNext = i < models.length - 1;
+      if (hasNext && isFallbackWorthy(err)) continue;
+      throw err;
+    }
+  }
+  throw lastErr;
 }
 
 /**

@@ -98,7 +98,7 @@ function retrievalSection(outcome?: SuiteOutcome<RetrievalResult>): string {
       `${r.n} hand-labeled questions, the fraction whose gold participant ` +
       "turn appears in the top 5 / top 10 results, and mean reciprocal rank " +
       "of the first hit. The two rows compare embedding-only retrieval to " +
-      "embedding + a Haiku rerank.",
+      "embedding + an LLM rerank (the fast model).",
     "",
     `Embedding model: \`${r.model}\`. Questions: ${r.n}.`,
     "",
