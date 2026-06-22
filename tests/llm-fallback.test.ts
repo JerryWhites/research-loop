@@ -73,6 +73,14 @@ describe("complete() free-first fallback", () => {
     expect(create).toHaveBeenCalledTimes(3);
   });
 
+  it("falls back on a 404 (a free model retired out from under us)", async () => {
+    create.mockRejectedValueOnce(apiError(404));
+    create.mockResolvedValueOnce(ok("from fallback"));
+    expect(await ask()).toBe("from fallback");
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(modelOf(1)).not.toBe(modelOf(0));
+  });
+
   it("does NOT mask a 400 (our bug) with a fallback — it surfaces", async () => {
     create.mockRejectedValueOnce(apiError(400));
     await expect(ask()).rejects.toMatchObject({ status: 400 });

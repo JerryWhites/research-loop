@@ -50,16 +50,18 @@ export const config = {
       "",
     ),
   // "Quality" model — analysis, Ask synthesis, eval judge. OpenRouter model id.
-  // Defaults to a free reasoning model; the whole pipeline runs at ~zero cost.
-  anthropicModel: () => getEnv("ANTHROPIC_MODEL") ?? "nex-agi/nex-n2-pro:free",
-  // Free fallback chain, tried in order when the quality model 429s (free daily
-  // cap), 5xxs, or returns an empty body — so the pipeline stays at $0 while a
-  // single provider's rate limit can't sink the live demo. Comma-separated
-  // OpenRouter ids, picked for clean JSON output and different providers from
-  // the primary. See `complete()` in lib/llm/anthropic.ts.
+  // Defaults to a free model so the pipeline runs at ~zero cost by default.
+  anthropicModel: () =>
+    getEnv("ANTHROPIC_MODEL") ?? "openai/gpt-oss-120b:free",
+  // Fallback chain, tried in order when the quality model 429s (free daily cap),
+  // 404s (free tier retired — these come and go), 5xxs, or returns an empty body.
+  // Free-first with a cheap *paid* model last (gpt-4o-mini): a single provider's
+  // cap can't sink the live demo, and if every free tier is exhausted at once the
+  // demo still answers on the paid net rather than 500ing — capped by the account
+  // credit. Comma-separated OpenRouter ids. See `complete()` in lib/llm/anthropic.ts.
   anthropicFallbackModels: () =>
     (getEnv("ANTHROPIC_FALLBACK_MODELS") ??
-      "openai/gpt-oss-120b:free,google/gemma-4-31b-it:free")
+      "google/gemma-4-31b-it:free,openai/gpt-4o-mini")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
@@ -68,6 +70,27 @@ export const config = {
     getEnv("ANTHROPIC_FAST_MODEL") ?? "openai/gpt-4o-mini",
   embedModel: () =>
     getEnv("OPENAI_EMBED_MODEL") ?? "openai/text-embedding-3-small",
+  // Fallback embedding models, tried in order when the primary embedder is down
+  // (retries exhausted / outage / errored 200 body). IMPORTANT: vectors from
+  // different models live in different spaces, so a fallback only keeps the demo
+  // *up* during a primary outage — retrieval relevance is degraded until the
+  // primary recovers, and permanently switching the primary requires re-seeding
+  // the whole corpus. Output length is pinned by `embedDimensions` so a fallback
+  // can never return mismatched-length vectors that would corrupt cosine search.
+  // Comma-separated OpenRouter ids. See `embed()` in lib/llm/openai.ts.
+  embedFallbackModels: () =>
+    (getEnv("OPENAI_EMBED_FALLBACK_MODELS") ?? "openai/text-embedding-3-large")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  // Embedding output dimensionality. The corpus is seeded at this size, so it
+  // must match what's stored in the DB (OpenAI v3 models support truncation via
+  // the `dimensions` param, which lets a larger fallback model emit 1536-dim
+  // vectors that stay length-compatible with the corpus). Default 1536.
+  embedDimensions: () => {
+    const n = Number(getEnv("OPENAI_EMBED_DIMENSIONS"));
+    return Number.isFinite(n) && n > 0 ? n : 1536;
+  },
   realtimeModel: () => getEnv("OPENAI_REALTIME_MODEL") ?? "gpt-realtime",
   databaseUrl: () => getEnv("DATABASE_URL") ?? "file:./data/research-loop.db",
   databaseAuthToken: () => getEnv("DATABASE_AUTH_TOKEN"),

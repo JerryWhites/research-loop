@@ -48,14 +48,18 @@ class EmptyCompletionError extends Error {}
 
 /**
  * Errors worth retrying on a *different* model: rate limits (429 — the free
- * quality model's daily cap), upstream/provider failures (5xx), and empty/errored
- * 200 bodies. A 4xx like 400/401 is our bug, not the model's, so we don't mask
- * it with a fallback.
+ * quality model's daily cap), a retired/unavailable model (404 — free tiers on
+ * OpenRouter come and go), upstream/provider failures (5xx), and empty/errored
+ * 200 bodies. Other 4xx (400 bad request, 401 bad key, 403) are our problem, not
+ * the model's, so we don't mask them with a fallback.
  */
 function isFallbackWorthy(err: unknown): boolean {
   if (err instanceof EmptyCompletionError) return true;
   const status = (err as { status?: number } | null)?.status;
-  return typeof status === "number" && (status === 429 || status >= 500);
+  return (
+    typeof status === "number" &&
+    (status === 429 || status === 404 || status >= 500)
+  );
 }
 
 /**
